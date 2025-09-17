@@ -1,0 +1,75 @@
+# Dockerfile for NVIDIA Jetson Nano
+# Based on NVIDIA L4T PyTorch container for ARM64
+FROM nvcr.io/nvidia/l4t-pytorch:r32.7.1-pth1.10-py3
+
+# Set working directory
+WORKDIR /app
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    libgomp1 \
+    libgstreamer1.0-0 \
+    gstreamer1.0-tools \
+    gstreamer1.0-plugins-good \
+    gstreamer1.0-plugins-bad \
+    gstreamer1.0-plugins-ugly \
+    libgstreamer-plugins-base1.0-0 \
+    python3-pip \
+    python3-dev \
+    build-essential \
+    cmake \
+    pkg-config \
+    postgresql-client \
+    && rm -rf /var/lib/apt/lists/*
+
+# Upgrade pip
+RUN python3 -m pip install --upgrade pip
+
+# Copy requirements file
+COPY requirements-jetson.txt .
+
+# Install Python dependencies with specific versions for Jetson
+RUN pip3 install --no-cache-dir -r requirements-jetson.txt
+
+# Install Ultralytics YOLO with TensorRT support
+RUN pip3 install ultralytics --no-deps && \
+    pip3 install \
+    tqdm \
+    matplotlib \
+    seaborn \
+    pandas \
+    scipy
+
+# Copy all application code
+COPY . .
+
+# Set environment variables for Jetson
+ENV PYTHONPATH=/app
+ENV CUDA_HOME=/usr/local/cuda
+ENV LD_LIBRARY_PATH=/usr/local/cuda/lib64:${LD_LIBRARY_PATH}
+ENV PATH=/usr/local/cuda/bin:${PATH}
+
+# Enable TensorRT optimizations
+ENV USE_TENSORRT=1
+ENV TENSORRT_PATH=/usr/lib/aarch64-linux-gnu
+
+# Optimize for Jetson Nano's limited memory
+ENV PYTORCH_CUDA_ALLOC_CONF=max_split_size_mb:32
+
+# Create directory for model weights
+RUN mkdir -p /app/weights
+
+# Expose the API port
+EXPOSE 8000
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8000/health || exit 1
+
+# Run the application
+CMD ["python3", "-m", "uvicorn", "backend.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
