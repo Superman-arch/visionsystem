@@ -119,8 +119,8 @@ See [JETSON_SETUP.md](JETSON_SETUP.md) for comprehensive setup instructions incl
 ## Docker Images
 
 Pre-built images available:
-- **Standard**: `ghcr.io/yourusername/vision-system:latest`
-- **Jetson**: `ghcr.io/yourusername/vision-system:latest-jetson`
+- **Standard**: `ghcr.io/superman-arch/visionsystem:latest`
+- **Jetson**: `ghcr.io/superman-arch/visionsystem:latest-jetson`
 
 ## Environment Variables
 
@@ -149,8 +149,8 @@ Contributions are welcome! Please:
 ## Support
 
 - **Documentation**: See `/docs` folder
-- **Issues**: [GitHub Issues](https://github.com/yourusername/vision-system/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/vision-system/discussions)
+- **Issues**: [GitHub Issues](https://github.com/Superman-arch/visionsystem/issues)
+- **Discussions**: [GitHub Discussions](https://github.com/Superman-arch/visionsystem/discussions)
 
 ## License
 
